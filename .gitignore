@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Hardhat build output
+contracts/artifacts/
+contracts/cache/
+contracts/types/
+contracts/coverage/
+
+# Local test-chain deployments (testnet/mainnet deployments ARE committed)
+contracts/ignition/deployments/chain-31337/
+
+# Next.js
+web/.next/
+web/out/
+
+# Secrets: NEVER commit private keys or API keys
+.env
+.env.*
+!.env.example

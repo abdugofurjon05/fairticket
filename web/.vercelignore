@@ -1,0 +1,5 @@
+# Files NOT uploaded to Vercel.
+node_modules
+.next
+.env.local
+.env.development*
