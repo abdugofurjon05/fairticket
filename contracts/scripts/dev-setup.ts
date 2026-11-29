@@ -30,9 +30,10 @@ console.log(`Organizer approved: ${organizer.account.address}`);
 const latest = await publicClient.getBlock();
 const DAY = 24n * 60n * 60n;
 const demoEvents = [
-  { name: "Cup Final", venue: "City Stadium", inDays: 7n, price: "0.01", max: 500, perWallet: 2 },
-  { name: "Derby Night", venue: "Riverside Arena", inDays: 14n, price: "0.02", max: 300, perWallet: 4 },
-  { name: "Acoustic Evening", venue: "Old Town Hall", inDays: 3n, price: "0.005", max: 50, perWallet: 1 },
+  // Prices stay at or below 0.001 ETH: the contract rejects anything higher (MAX_PAYMENT).
+  { name: "Cup Final", venue: "City Stadium", inDays: 7n, price: "0.0005", max: 500, perWallet: 2 },
+  { name: "Derby Night", venue: "Riverside Arena", inDays: 14n, price: "0.001", max: 300, perWallet: 4 },
+  { name: "Acoustic Evening", venue: "Old Town Hall", inDays: 3n, price: "0.0002", max: 50, perWallet: 1 },
 ];
 
 for (const [i, e] of demoEvents.entries()) {

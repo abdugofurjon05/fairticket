@@ -16,6 +16,7 @@ import {EnumerableSet} from "@openzeppelin/contracts@5.6.1/utils/structs/Enumera
 /// @notice Event tickets as NFTs.
 ///         - A ticket can't be copied: only the wallet that owns it can enter.
 ///         - Resale happens only inside this contract, capped at 110% of face value.
+///         - No payment to this contract can be larger than 0.001 ETH.
 ///         - The organizer and the platform earn a fee on every resale.
 ///         - At the gate, the owner signs a fresh QR code, and the contract checks it.
 ///         - Ticket money is held until the event starts. If the event is cancelled,
@@ -36,6 +37,7 @@ contract FairTicket is ERC721Enumerable, Ownable, ReentrancyGuard, EIP712 {
     uint256 public constant PLATFORM_FEE_BPS = 200; //          2% to the platform, on every sale
     uint256 public constant ORGANIZER_RESALE_FEE_BPS = 500; //  5% to the organizer, on every resale
     uint256 public constant RESALE_CAP_BPS = 11_000; //         resale price <= 110% of face value
+    uint256 public constant MAX_PAYMENT = 0.001 ether; //       no payment above 0.001 ETH (test ETH is scarce)
     uint256 public constant RESALE_CUTOFF = 1 hours; //         no resale in the last hour before start
     uint256 public constant QR_VALIDITY = 2 minutes; //         a signed QR code expires after this
     uint256 public constant MAX_CLOCK_SKEW = 1 minutes; //      allowance for phone clocks running fast
@@ -121,6 +123,7 @@ contract FairTicket is ERC721Enumerable, Ownable, ReentrancyGuard, EIP712 {
     error TicketAlreadyUsed();
     error InvalidPrice();
     error PriceAboveCap(uint256 cap);
+    error PriceAboveMax(uint256 max);
     error ResaleClosed();
     error NotListed();
     error CannotBuyOwnTicket();
@@ -156,6 +159,8 @@ contract FairTicket is ERC721Enumerable, Ownable, ReentrancyGuard, EIP712 {
         if (bytes(name).length == 0 || startTime <= block.timestamp || maxTickets == 0 || maxPerWallet == 0) {
             revert InvalidEventDetails();
         }
+        // A ticket costs at most 0.001 ETH, so no payment to this contract is ever bigger.
+        if (price > MAX_PAYMENT) revert PriceAboveMax(MAX_PAYMENT);
 
         eventId = ++eventCount;
         _events[eventId] = EventInfo({
@@ -235,9 +240,10 @@ contract FairTicket is ERC721Enumerable, Ownable, ReentrancyGuard, EIP712 {
 
     // ──────────────────────────── Fans: resale ───────────────────────────
 
-    /// The highest price a ticket may be resold for (110% of face value).
+    /// The highest price a ticket may be resold for: 110% of face value, but never more than 0.001 ETH.
     function resaleCap(uint256 ticketId) public view returns (uint256) {
-        return (_events[_tickets[ticketId].eventId].price * RESALE_CAP_BPS) / BPS;
+        uint256 cap = (_events[_tickets[ticketId].eventId].price * RESALE_CAP_BPS) / BPS;
+        return cap < MAX_PAYMENT ? cap : MAX_PAYMENT;
     }
 
     /// Resale closes 1 hour before the event starts, or when the event is cancelled.

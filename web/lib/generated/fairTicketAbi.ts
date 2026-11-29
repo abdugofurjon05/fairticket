@@ -250,6 +250,17 @@ export const fairTicketAbi = [
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "max",
+        "type": "uint256"
+      }
+    ],
+    "name": "PriceAboveMax",
+    "type": "error"
+  },
+  {
     "inputs": [],
     "name": "QrCodeExpired",
     "type": "error"
@@ -725,6 +736,19 @@ export const fairTicketAbi = [
   {
     "inputs": [],
     "name": "MAX_CLOCK_SKEW",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_PAYMENT",
     "outputs": [
       {
         "internalType": "uint256",

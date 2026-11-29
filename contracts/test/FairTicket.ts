@@ -8,8 +8,9 @@ const { viem, networkHelpers } = await network.create();
 const { time, loadFixture } = networkHelpers;
 const publicClient = await viem.getPublicClient();
 
-const PRICE = parseEther("0.01"); //  face value of a ticket
-const CAP = parseEther("0.011"); //   110% of face value = highest allowed resale price
+const PRICE = parseEther("0.0005"); //      face value of a ticket
+const CAP = parseEther("0.00055"); //       110% of face value = highest allowed resale price
+const MAX_PAYMENT = parseEther("0.001"); // no payment to the contract may be larger than this
 const HOUR = 60n * 60n;
 const DAY = 24n * HOUR;
 
@@ -301,6 +302,46 @@ describe("FairTicket", () => {
         fairTicket,
         "ResaleClosed",
       );
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────
+  describe("Small payments only: nothing above 0.001 ETH", () => {
+    it("an event can't be priced above 0.001 ETH", async () => {
+      const { fairTicket, organizer, startTime } = await loadFixture(deployFixture);
+      assert.equal(await fairTicket.read.MAX_PAYMENT(), MAX_PAYMENT);
+
+      await viem.assertions.revertWithCustomErrorWithArgs(
+        fairTicket.write.createEvent(["Expensive Final", "Stadium", startTime, MAX_PAYMENT + 1n, 100, 2], {
+          account: organizer.account,
+        }),
+        fairTicket,
+        "PriceAboveMax",
+        [MAX_PAYMENT],
+      );
+
+      // Exactly 0.001 ETH is allowed.
+      await fairTicket.write.createEvent(["Final", "Stadium", startTime, MAX_PAYMENT, 100, 2], { account: organizer.account });
+      assert.equal((await fairTicket.read.getEvent([2n])).price, MAX_PAYMENT);
+    });
+
+    it("resale never goes above 0.001 ETH, even where 110% of face value would", async () => {
+      const { fairTicket, organizer, alice, bob, startTime } = await loadFixture(deployFixture);
+      await fairTicket.write.createEvent(["Final", "Stadium", startTime, MAX_PAYMENT, 100, 2], { account: organizer.account });
+      await fairTicket.write.buyTicket([2n], { account: alice.account, value: MAX_PAYMENT }); // ticket 1
+
+      // 110% of 0.001 ETH would be 0.0011 ETH; the cap stops at 0.001 ETH.
+      assert.equal(await fairTicket.read.resaleCap([1n]), MAX_PAYMENT);
+      await viem.assertions.revertWithCustomErrorWithArgs(
+        fairTicket.write.listForResale([1n, MAX_PAYMENT + 1n], { account: alice.account }),
+        fairTicket,
+        "PriceAboveCap",
+        [MAX_PAYMENT],
+      );
+
+      await fairTicket.write.listForResale([1n, MAX_PAYMENT], { account: alice.account });
+      await fairTicket.write.buyResale([1n], { account: bob.account, value: MAX_PAYMENT });
+      assert.equal(await fairTicket.read.ownerOf([1n]), getAddress(bob.account.address));
     });
   });
 

@@ -94,7 +94,7 @@ function PlatformAdmin() {
 
 function CreateEventForm() {
   const { send, busy } = useSend();
-  const [form, setForm] = useState({ name: "", venue: "", start: "", price: "0.01", maxTickets: "100", maxPerWallet: "2" });
+  const [form, setForm] = useState({ name: "", venue: "", start: "", price: "0.0005", maxTickets: "100", maxPerWallet: "2" });
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
 
   async function submit(e: FormEvent) {
@@ -124,7 +124,7 @@ function CreateEventForm() {
         <Input label="Name" required value={form.name} onChange={set("name")} placeholder="Cup Final" />
         <Input label="Venue" required value={form.venue} onChange={set("venue")} placeholder="City Stadium" />
         <Input label="Starts at" type="datetime-local" required value={form.start} onChange={set("start")} />
-        <Input label="Ticket price (ETH)" required inputMode="decimal" value={form.price} onChange={set("price")} />
+        <Input label="Ticket price (ETH, at most 0.001)" required inputMode="decimal" value={form.price} onChange={set("price")} />
         <Input label="Number of tickets" type="number" min={1} required value={form.maxTickets} onChange={set("maxTickets")} />
         <Input
           label="Max tickets per person"

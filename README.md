@@ -14,7 +14,7 @@ only the real owner can enter, resale is capped at 110%, and fans get refunds if
 assignemt_5/
 ├── contracts/                        ← blockchain code (Hardhat 3 + Solidity)
 │   ├── contracts/FairTicket.sol      ← the smart contract: all the rules
-│   ├── test/FairTicket.ts            ← 33 tests: every rule and every attack
+│   ├── test/FairTicket.ts            ← 35 tests: every rule and every attack
 │   ├── scripts/dev-setup.ts          ← local demo: deploy + demo events + export to web
 │   ├── scripts/export-web.ts         ← copy ABI + testnet address to web after deploying
 │   ├── ignition/modules/             ← deployment script for Base Sepolia
@@ -73,7 +73,7 @@ Platform, Organizer, Alice, Bob, Carol, Gate staff.
 3. **Gate staff** (new tab): Gate → paste the code → *Check* → green **Welcome!**
 4. Check the same code again → red **Already used**.
 5. **Alice**: buy a second ticket, copy its code, press **+1 hour** in the footer, check it at the gate → **QR code expired** (a screenshot doesn't work).
-6. **Alice**: try to sell it for 0.05 ETH → blocked. Sell for 0.011 ETH (110%) → listed.
+6. **Alice**: try to sell it for 0.005 ETH → blocked. Sell for 0.00055 ETH (110%) → listed.
 7. **Bob** (new tab): Resale → *Buy*.
 8. Alice's code for that ticket → **Not the owner**. Bob's code → **Welcome!**
 9. **Organizer**: cancel an event → fans see *Claim refund*.
@@ -93,7 +93,8 @@ or use *Copy code* + paste. After deploying (https), phones work as both ticket 
 |---|---|
 | Who can create events | Only organizers approved by the platform |
 | Max tickets per wallet (first sale) | Set by the organizer per event |
-| Resale price cap | 110% of face value |
+| Resale price cap | 110% of face value, and never above 0.001 ETH |
+| Largest payment | 0.001 ETH: a higher ticket price is rejected (test ETH is scarce) |
 | Resale closes | 1 hour before the event |
 | Normal NFT transfers | Blocked: tickets only move through `buyTicket` / `buyResale` |
 | Platform fee | 2% of every sale |
