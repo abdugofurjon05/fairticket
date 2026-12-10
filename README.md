@@ -4,7 +4,7 @@ Event tickets that can't be copied or scalped. Each ticket is an NFT on the bloc
 only the real owner can enter, resale is capped at 110%, and fans get refunds if an event is cancelled.
 
 - **Live website:** https://fairticket-taupe.vercel.app
-- **Contract on Ethereum Sepolia:** [`0xf90e36a5fb7Be6Fb137FDD5e47dD8bB7Ca2BDC1c`](https://sepolia.etherscan.io/address/0xf90e36a5fb7Be6Fb137FDD5e47dD8bB7Ca2BDC1c)
+- **Contract on Ethereum Sepolia:** [`0x2a6fb83e88B730d58a706b6Aa55ACBdE06D3EB77`](https://sepolia.etherscan.io/address/0x2a6fb83e88B730d58a706b6Aa55ACBdE06D3EB77)
 - **Report:** [FairTicket_Report.pdf](FairTicket_Report.pdf) (also as `.docx`)
 - **Slides:** [FairTicket_Presentation.pptx](FairTicket_Presentation.pptx)
 
